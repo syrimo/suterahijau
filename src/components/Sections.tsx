@@ -47,7 +47,7 @@ function OutLink({ href, children }: { href: string; children: ReactNode }) {
 // --- WHAT WE MAKE ---
 const beings = [
   { name: 'Nora', who: 'For your own life.', status: 'Open today', href: 'https://nora.orcasym.com' },
-  { name: 'Arif', who: 'For families, made with children in mind.', status: 'On the way' },
+  { name: 'Arif', who: 'For families and children.', status: 'On the way' },
   { name: 'Ika', who: 'For university students and young people.', status: 'On the way' },
 ]
 
