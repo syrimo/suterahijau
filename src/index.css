@@ -1,25 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  /* Book serif from the reader's own system: nothing to download. */
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --color-silk: #1a8a5c;
-  --color-silk-light: #22c55e;
   --color-silk-dark: #0f5c3a;
-  --color-charcoal: #111111;
+  --color-charcoal: #0d120f;
+  --color-paper: #fcfcfa;
+  --color-paper-deep: #f5f5f1;
+  --color-ink: #17191a;
+  --color-ink-soft: #4d5155;
+  --color-ink-faint: #8a8e92;
+  --color-line: #e4e4de;
+  --color-line-strong: #d3d3cc;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 body {
   margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-/* Hide scrollbar for hero section */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/* The hero words rise once on load. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-rise {
+  animation: hero-rise 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-rise { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
