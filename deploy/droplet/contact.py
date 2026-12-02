@@ -1,6 +1,6 @@
 """Contact form for suterahijau.com on the droplet. Same contract as api/contact.ts.
 POST /api/contact {name,email,message,reason?} -> Resend. Stdlib only."""
-import json, os, urllib.request, urllib.error
+import json, os, threading, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 KEY = os.environ["RESEND_API_KEY"]
@@ -8,9 +8,12 @@ FROM = os.environ.get("CONTACT_FROM", "Sutera Hijau Website <noreply@orcasym.com
 TO = os.environ.get("CONTACT_TO", "admin@suterahijau.com")
 REASONS = ["Partner", "Research", "Investor", "Other"]
 MAX_BODY = 16 * 1024
+SLOTS = threading.BoundedSemaphore(8)  # at most 8 requests in flight
 
 
 class H(BaseHTTPRequestHandler):
+    timeout = 10  # socket timeout: a slow or silent client is dropped
+
     def _send(self, code, obj):
         body = json.dumps(obj).encode()
         self.send_response(code)
@@ -25,11 +28,19 @@ class H(BaseHTTPRequestHandler):
         self._send(405, {"error": "Method not allowed"})
 
     def do_POST(self):
+        if not SLOTS.acquire(blocking=False):
+            return self._send(503, {"error": "Busy, try again"})
+        try:
+            self._post()
+        finally:
+            SLOTS.release()
+
+    def _post(self):
         if self.path.split("?")[0] != "/api/contact":
             return self._send(404, {"error": "Not found"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            if n > MAX_BODY:
+            if n < 0 or n > MAX_BODY:
                 return self._send(413, {"error": "Message too long"})
             data = json.loads(self.rfile.read(n) or b"{}")
             if not isinstance(data, dict):
