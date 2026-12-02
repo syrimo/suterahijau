@@ -1,0 +1,19 @@
+# suterahijau.com contact form on orca-ark-sgp1, from /opt/suterahijau-contact.
+# Own compose project on the orca-ark network; Caddy reaches "suterahijau-contact:8650".
+services:
+  suterahijau-contact:
+    build: .
+    image: suterahijau-contact:current
+    restart: unless-stopped
+    env_file: /etc/suterahijau-contact/env     # RESEND_API_KEY (root 600)
+    expose: ["8650"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 48m
+    networks: [orca]
+    logging: { driver: json-file, options: { max-size: "5m", max-file: "3" } }
+networks:
+  orca:
+    external: true
+    name: orca-ark_default
